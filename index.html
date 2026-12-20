@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0B1638" />
+<title>Видеопоздравление от Деда Мороза</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=Marck+Script&display=swap" rel="stylesheet" />
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root {
+  --night: #0B1638; --dusk: #182C66; --frost: #EEF3FF; --ice: #9DB0DD;
+  --kaftan: #E1323F; --kaftan-d: #B01E2B; --gold: #F6C453; --gold-d: #C9932A; --fir: #3CCB8A;
+  --paper: #FFF6E0; --ink: #8F1726;
+  --script: 'Marck Script', cursive;
+  --safe-b: var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  color: var(--frost); font: 400 16px/1.45 'Golos Text', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased;
+  background: var(--night) linear-gradient(180deg, #0B1638 0%, #13245A 55%, #1C3270 100%) fixed;
+  overflow-x: hidden;
+}
+/* звёзды — неподвижные точки градиентами, снег — один canvas: без размытий, чтобы iPhone не тормозил */
+.sky { position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(1px 1px at 12% 8%, #fff8 50%, transparent 51%), radial-gradient(1px 1px at 78% 14%, #fff9 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 44% 4%, #fffa 50%, transparent 51%), radial-gradient(1px 1px at 90% 32%, #fff6 50%, transparent 51%),
+    radial-gradient(1px 1px at 6% 41%, #fff7 50%, transparent 51%), radial-gradient(1.5px 1.5px at 63% 27%, #fff8 50%, transparent 51%),
+    radial-gradient(600px 340px at 85% -5%, #2D4FA866, transparent 70%), radial-gradient(520px 380px at -10% 60%, #E1323F1F, transparent 70%);
+}
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.app { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding-bottom: calc(var(--safe-b) + 120px); }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; user-select: none; -webkit-user-select: none; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+[hidden], .typing .dock { display: none !important; }
+.input { scroll-margin: 120px 0 160px; }
+.screen { display: none; }
+.screen.on { display: block; animation: enter .28s ease-out; }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+.pad { padding: 0 20px; }
+h1, h2 { margin: 0; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-size: 31px; line-height: 1.08; }
+h2 { font-size: 26px; line-height: 1.12; }
+p { margin: 0; }
+.muted { color: var(--ice); }
+.topbar { position: absolute; z-index: 2; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; gap: 8px; }
+.chip-dark { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: rgba(11, 22, 56, 0.72); color: var(--frost); }
+.back { display: none; margin: 14px 0 0 12px; }
+.no-tg .back { display: inline-flex; }
+
+/* ---------- герой: сам Дед Мороз ---------- */
+.hero { position: relative; height: min(66vh, 600px); min-height: 420px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent); mask-image: linear-gradient(180deg, #000 62%, transparent); }
+.hero video { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
+.hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 46%; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(11, 22, 56, 0.7)); }
+.sound { position: absolute; z-index: 2; right: 12px; bottom: 96px; }
+.greet { position: relative; z-index: 2; margin-top: -86px; font: 44px/1.05 var(--script); color: var(--gold); text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45); min-height: 92px; }
+.greet .nm { display: inline-block; transition: opacity .35s, transform .35s; }
+.greet .nm.out { opacity: 0; transform: translateY(6px); }
+.hero-copy { margin-top: 14px; }
+.lead { margin-top: 12px; font-size: 17px; color: #D5DEF6; max-width: 34ch; }
+.steps { list-style: none; margin: 30px 0 0; padding: 0; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 44px 1fr; gap: 0 14px; padding: 14px 0; border-top: 1px solid rgba(157, 176, 221, 0.18); }
+.steps li::before { content: counter(s); grid-row: span 2; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  font: 800 19px/1 'Golos Text', sans-serif; color: var(--night); background: var(--gold); }
+.steps b { font-size: 17px; font-weight: 700; }
+.steps span { color: var(--ice); font-size: 15px; }
+.price { margin-top: 26px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.price strong { font-size: 44px; font-weight: 800; letter-spacing: -0.03em; }
+.price > span { color: var(--ice); }
+.resume { margin: 22px 20px 0; padding: 14px 16px; border-radius: 18px; background: rgba(246, 196, 83, 0.12); border: 1px solid rgba(246, 196, 83, 0.4); }
+.resume p { font-size: 15px; }
+.resume .btn { margin-top: 12px; }
+
+/* ---------- кнопки ---------- */
+.dock { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; padding: 18px 16px calc(var(--safe-b) + 14px);
+  background: linear-gradient(180deg, transparent, rgba(16, 30, 76, 0.92) 34%, #13245A); }
+.dock-in { max-width: 488px; margin: 0 auto; }
+.btn { width: 100%; min-height: 58px; border-radius: 18px; padding: 10px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; line-height: 1.15; transition: transform .12s, filter .12s; }
+.btn:active { transform: scale(0.98); }
+.btn small { font-size: 13px; font-weight: 500; opacity: 0.85; margin-top: 2px; }
+.btn.red { background: linear-gradient(180deg, #EC4250, var(--kaftan) 55%, var(--kaftan-d)); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 26px rgba(225, 50, 63, 0.38); }
+.btn.gold { background: linear-gradient(180deg, #FFD978, var(--gold) 55%, var(--gold-d)); color: #3A2205;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 10px 26px rgba(246, 196, 83, 0.28); }
+.btn.ghost { background: rgba(255, 255, 255, 0.07); color: var(--frost); border: 1.5px solid rgba(157, 176, 221, 0.32); }
+.btn[aria-busy="true"] { filter: saturate(0.6) brightness(0.9); pointer-events: none; }
+.btn[aria-busy="true"]::after { content: ""; width: 18px; height: 18px; margin-top: 4px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+.btn:disabled { opacity: 0.45; box-shadow: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.stack > * + * { margin-top: 12px; }
+.link { color: var(--ice); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 8px 0; }
+
+/* ---------- письмо Деда Мороза: живой предпросмотр ---------- */
+.letter { position: relative; margin-top: 18px; padding: 22px 22px 18px; border-radius: 6px; background: var(--paper); color: var(--ink);
+  box-shadow: 0 0 0 4px var(--paper), 0 0 0 5.5px var(--gold-d), 0 18px 40px rgba(0, 0, 0, 0.35); transform: rotate(-0.6deg); }
+.letter p { font: 27px/1.22 var(--script); }
+.letter .ph { color: #C99A9F; }
+.letter .sign { margin-top: 10px; text-align: right; font: 22px/1 var(--script); color: #A4434F; }
+.seal { position: absolute; top: -16px; right: 16px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 22px;
+  background: radial-gradient(circle at 35% 30%, #F0505D, var(--kaftan-d)); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); transform: rotate(8deg); }
+.after { margin-top: 14px; font-size: 14px; color: var(--ice); }
+
+/* ---------- анкета ---------- */
+.field { margin-top: 28px; }
+.field > label, .field > .label { display: block; font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+.input { width: 100%; font: 600 22px/1.2 'Golos Text', sans-serif; color: var(--frost); padding: 15px 16px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.07); border: 1.5px solid rgba(157, 176, 221, 0.32); outline: none; -webkit-appearance: none; }
+.input::placeholder { color: rgba(157, 176, 221, 0.55); font-weight: 500; }
+.input:focus { border-color: var(--gold); background: rgba(255, 255, 255, 0.1); }
+.input.bad { border-color: #FF7A85; }
+.input.small { font-size: 18px; }
+.hint { margin-top: 8px; font-size: 14px; color: var(--ice); }
+.hint.bad { color: #FF9AA2; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.seg button { min-height: 58px; border-radius: 16px; font-size: 18px; font-weight: 700; background: rgba(255, 255, 255, 0.07); border: 1.5px solid rgba(157, 176, 221, 0.32); }
+.seg button[aria-pressed="true"] { background: var(--kaftan); border-color: var(--kaftan); color: #fff; box-shadow: 0 8px 20px rgba(225, 50, 63, 0.32); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { padding: 11px 15px; border-radius: 999px; font-size: 15px; font-weight: 600; line-height: 1.2; text-align: left;
+  background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(157, 176, 221, 0.3); }
+.chips button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #3A2205; }
+.own { margin-top: 12px; }
+.count { float: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- оплата ---------- */
+.paynote { margin-top: 26px; font-size: 15px; color: var(--ice); }
+.paynote b { color: var(--frost); }
+.pays { margin-top: 18px; }
+.cardnext { margin-top: 18px; padding: 16px; border-radius: 18px; border: 1px dashed rgba(246, 196, 83, 0.55); }
+.cardnext p { font-size: 15px; margin-bottom: 12px; }
+
+/* ---------- запись идёт ---------- */
+.done { text-align: center; padding-top: 42px; }
+.portrait { position: relative; width: 156px; height: 156px; margin: 0 auto; border-radius: 50%; background: url(assets/poster.jpg) center 18% / cover;
+  box-shadow: 0 0 0 4px var(--night), 0 0 0 6px var(--gold), 0 20px 40px rgba(0, 0, 0, 0.4); }
+.rec { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+  border-radius: 999px; background: var(--kaftan); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.rec i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: blink 1.2s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: 0.25; } }
+.done h2 { margin-top: 34px; font: 42px/1.05 var(--script); color: var(--gold); letter-spacing: 0; }
+.done .big { margin-top: 14px; font-size: 18px; }
+.done .muted { margin-top: 10px; font-size: 15px; }
+.done .stack { margin-top: 30px; text-align: left; }
+
+/* ---------- мои поздравления ---------- */
+.list { list-style: none; margin: 20px 0 0; padding: 0; }
+.list li { padding: 16px 0; border-top: 1px solid rgba(157, 176, 221, 0.18); }
+.list .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.list .who { font: 28px/1.1 var(--script); color: var(--frost); }
+.list .when { font-size: 13px; color: var(--ice); white-space: nowrap; }
+.list .what { margin-top: 4px; color: var(--ice); font-size: 15px; }
+.st { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.st.wait { color: var(--gold); background: rgba(246, 196, 83, 0.12); }
+.st.work { color: #FF8C95; background: rgba(225, 50, 63, 0.16); }
+.st.work::before { animation: blink 1.2s ease-in-out infinite; }
+.st.ok { color: var(--fir); background: rgba(60, 203, 138, 0.13); }
+.st.off { color: var(--ice); background: rgba(157, 176, 221, 0.12); }
+.empty { margin-top: 26px; padding: 26px 20px; border-radius: 20px; border: 1px dashed rgba(157, 176, 221, 0.4); text-align: center; }
+.empty p { color: var(--ice); margin-bottom: 18px; }
+
+.toast { position: fixed; z-index: 6; left: 16px; right: 16px; bottom: calc(var(--safe-b) + 96px); max-width: 488px; margin: 0 auto; padding: 13px 16px;
+  border-radius: 14px; background: #FFF6E0; color: #3B1016; font-size: 15px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  opacity: 0; transform: translateY(10px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.toast.on { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main class="app">
+  <!-- 1. Герой -->
+  <section class="screen" id="s-hero">
+    <div class="hero">
+      <video id="sample" src="assets/sample.mp4" poster="assets/poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
+      <div class="topbar">
+        <span class="chip-dark">Пример для Машеньки</span>
+        <button class="chip-dark" data-go="orders">Мои поздравления</button>
+      </div>
+      <button class="chip-dark sound" id="sound" aria-pressed="false">🔇 Включить звук</button>
+    </div>
+    <div class="pad">
+      <p class="greet" aria-hidden="true">Здравствуй,<br><span class="nm" id="greetName">Сонечка</span>!</p>
+      <div class="hero-copy">
+        <h1>Дедушка Мороз назовёт вашего ребёнка по имени и похвалит за этот год</h1>
+        <p class="lead">Ролик около 15 секунд придёт в чат с ботом. Покажите его ребёнку или перешлите бабушке.</p>
+      </div>
+      <ol class="steps">
+        <li><b>Напишите имя</b><span>Как зовут дома: Машенька, Тимоша, Ярослав</span></li>
+        <li><b>Выберите, за что похвалить</b><span>«Научилась читать», «пошёл в садик» или свой вариант</span></li>
+        <li><b>Получите ролик через 10–30 минут</b><span>Дедушка Мороз запишет его сразу после оплаты</span></li>
+      </ol>
+      <div class="price"><strong><span class="rub">399</span> ₽</strong><span>картой или <span class="stars">250</span> ⭐ в Telegram</span></div>
+    </div>
+    <div class="resume" id="resume" hidden>
+      <p>Вы начали оплату картой для <b id="resumeName"></b>. Если уже оплатили, нажмите кнопку, и мы проверим.</p>
+      <button class="btn ghost" id="resumeBtn">Я оплатил картой</button>
+    </div>
+  </section>
+
+  <!-- 2. Анкета -->
+  <section class="screen" id="s-form">
+    <button class="chip-dark back" data-back>‹ Назад</button>
+    <div class="pad" style="padding-top:22px">
+      <h2>Что скажет Дедушка Мороз</h2>
+      <div class="letter" aria-live="polite">
+        <div class="seal" aria-hidden="true">🎅</div>
+        <p id="preview"></p>
+        <div class="sign">Дедушка Мороз</div>
+      </div>
+      <p class="after">Дальше он поздравит с Новым годом.</p>
+
+      <div class="field">
+        <label for="name">Имя ребёнка</label>
+        <input class="input" id="name" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Например, Машенька" />
+        <p class="hint" id="nameHint">Так, как зовут дома. Только русские буквы.</p>
+      </div>
+
+      <div class="field">
+        <span class="label" id="gLabel">Девочка или мальчик?</span>
+        <div class="seg" role="group" aria-labelledby="gLabel">
+          <button data-g="g" aria-pressed="false">👧 Девочка</button>
+          <button data-g="b" aria-pressed="false">👦 Мальчик</button>
+        </div>
+        <p class="hint" id="gHint">Чтобы Дедушка Мороз сказал «научилась» или «научился».</p>
+      </div>
+
+      <div class="field">
+        <span class="label" id="fLabel">За что похвалить</span>
+        <div class="chips" id="chips" role="group" aria-labelledby="fLabel"></div>
+        <div class="own" id="ownBox" hidden>
+          <input class="input small" id="own" maxlength="70" autocomplete="off" enterkeyhint="done" placeholder="научился плавать и не боится воды" />
+          <p class="hint"><span id="ownHint">Продолжите фразу «Я знаю, что в этом году ты…»</span><span class="count" id="ownCount"></span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Оплата -->
+  <section class="screen" id="s-pay">
+    <button class="chip-dark back" data-back>‹ Назад</button>
+    <div class="pad" style="padding-top:22px">
+      <h2>Осталось оплатить</h2>
+      <div class="letter"><div class="seal" aria-hidden="true">🎅</div><p id="payPreview"></p><div class="sign">Дедушка Мороз</div></div>
+      <p class="paynote">Ролик около 15 секунд придёт в чат с ботом <b id="payEta">через 10–30 минут</b> после оплаты.</p>
+      <div class="pays stack">
+        <button class="btn gold" id="payStars">⭐ Оплатить звёздами<small><span class="stars">250</span> звёзд в Telegram</small></button>
+        <button class="btn red" id="payCard">💳 Оплатить картой<small><span class="rub">399</span> ₽, банковские карты РФ</small></button>
+      </div>
+      <div class="cardnext" id="cardNext" hidden>
+        <p>Оплатили картой? Вернитесь сюда и нажмите кнопку. Проверка обычно занимает до 15 минут.</p>
+        <button class="btn ghost" id="cardPaid">Я оплатил картой</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Записываем / проверяем оплату -->
+  <section class="screen" id="s-done">
+    <div class="pad done">
+      <div class="portrait"><span class="rec" id="doneBadge"><i></i>Запись</span></div>
+      <h2 id="doneTitle">Дедушка Мороз уже записывает</h2>
+      <p class="big" id="doneText"></p>
+      <p class="muted" id="doneNote">Когда ролик будет готов, бот пришлёт его в чат. Это окно можно закрыть.</p>
+      <div class="stack">
+        <button class="btn red" id="toChat">Вернуться в чат</button>
+        <button class="btn ghost" id="again">Ещё одно поздравление</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Мои поздравления -->
+  <section class="screen" id="s-orders">
+    <button class="chip-dark back" data-back>‹ Назад</button>
+    <div class="pad" style="padding-top:22px">
+      <h2>Мои поздравления</h2>
+      <ul class="list" id="list"></ul>
+      <div class="empty" id="empty" hidden>
+        <p id="emptyText">Здесь появятся ваши поздравления. Первое можно заказать за пару минут.</p>
+        <button class="btn red" data-go="form">Заказать поздравление</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="dock" id="dock"><div class="dock-in"><button class="btn red" id="cta"></button></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const API = 'https://myrirzjbgyigcjllbwve.supabase.co/functions/v1/dm';
+let PRICE = { stars: 250, rub: 399, card: true };  // уточняется из /queue
+// Варианты и правила — как в bot.py (PRESETS, NAME_RE, FACT_RE, BAD); сервер проверяет то же самое
+const PRESETS = {
+  g: ['научилась читать', 'научилась кататься на велосипеде', 'хорошо себя вела и слушалась маму и папу',
+      'помогала маме по дому', 'пошла в садик и нашла новых друзей', 'стала настоящей помощницей'],
+  b: ['научился читать', 'научился кататься на велосипеде', 'хорошо себя вёл и слушался маму и папу',
+      'помогал маме по дому', 'пошёл в садик и нашёл новых друзей', 'стал настоящим помощником'],
+};
+const BAD = /х[уy]й|пизд|(?<![а-яё])(?:[её]б[аеиуы]|бля|сук[аи]|муд[аи]|жоп|гандон|залуп|шлюх|пид[оа]р)|дерьм|говн|сдох|убь|войн|путин|зеленск/i;
+const NAME_RE = /^[А-ЯЁа-яё]+(?:[- ][А-ЯЁа-яё]+)?$/;
+const FACT_RE = /^[А-ЯЁа-яё ,\-]+$/;
+const STATUS = {
+  draft: ['Не оплачено', 'off'], check: ['Проверяем оплату', 'wait'], paid: ['В очереди на запись', 'wait'],
+  rendering: ['Дедушка Мороз записывает', 'work'], done: ['Готово, ролик в чате', 'ok'],
+  failed: ['Задерживается, пришлём позже', 'wait'], refunded: ['Деньги возвращены', 'off'],
+};
+const ERR = {
+  auth: 'Откройте поздравление из бота в Telegram, чтобы мы знали, куда прислать ролик.',
+  name: 'Напишите только имя русскими буквами, например «Машенька» или «Тимоша».',
+  fact: 'Похвала: до 9 слов русскими буквами, без цифр и смайликов.',
+  invoice: 'Не получилось выставить счёт. Попробуйте ещё раз через минуту.',
+  not_found: 'Этот заказ уже не найти. Оформите поздравление заново.',
+  net: 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.',
+};
+
+const qs = new URLSearchParams(location.search);
+const DEMO = qs.has('demo');
+const tg = window.Telegram && window.Telegram.WebApp;
+const inTg = !!(tg && tg.initData);
+const can = (v) => inTg && tg.isVersionAtLeast && tg.isVersionAtLeast(v);
+const $ = (id) => document.getElementById(id);
+const S = { screen: 'hero', trail: [], name: '', gender: '', pick: null, own: '', order: null, cardOpened: false };
+
+if (!inTg) document.body.classList.add('no-tg');
+if (inTg) {
+  tg.ready();
+  tg.expand();
+  try { tg.setHeaderColor('#0B1638'); tg.setBackgroundColor('#0B1638'); } catch (_) {}
+  try { if (can('7.10')) tg.setBottomBarColor('#13245A'); } catch (_) {}
+  if (can('7.7')) tg.disableVerticalSwipes();
+  if (can('6.1')) tg.BackButton.onClick(back);
+}
+
+function haptic(kind, style) {
+  if (!can('6.1')) return;
+  if (kind === 'impact') tg.HapticFeedback.impactOccurred(style || 'light');
+  else if (kind === 'notify') tg.HapticFeedback.notificationOccurred(style || 'success');
+  else tg.HapticFeedback.selectionChanged();
+}
+let toastT;
+function toast(text) {
+  const t = $('toast');
+  t.textContent = text;
+  t.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('on'), 3800);
+}
+function busy(btn, on) { btn.setAttribute('aria-busy', on ? 'true' : 'false'); }
+
+/* ---------- данные ---------- */
+const squash = (s) => String(s || '').split(/\s+/).filter(Boolean).join(' ');
+const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
+const nameNow = () => cap(squash(S.name));
+const factNow = () => {
+  if (S.pick === 'own') { const f = squash(S.own).replace(/[.!]+$/, ''); return f && f[0].toLowerCase() + f.slice(1); }
+  return S.gender && S.pick !== null ? PRESETS[S.gender][S.pick] : '';
+};
+const nameOk = (n) => NAME_RE.test(n) && n.length >= 2 && n.length <= 24 && !BAD.test(n);
+const factOk = (f) => FACT_RE.test(f) && f.split(' ').length <= 9 && f.length <= 70 && !BAD.test(f);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const plural = (n, one, few, many) => n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many;
+const eta = (m) => m < 60 ? `примерно через ${m}\u00a0${plural(m, 'минуту', 'минуты', 'минут')}`
+  : `примерно через ${Math.floor(m / 60)}\u00a0ч ${m % 60}\u00a0мин`;
+
+function phrase() {  // та же фраза, что gen.line в боте
+  const n = nameNow(), f = factNow();
+  return `Здравствуй, ${n ? esc(n) : '<span class="ph">Машенька</span>'}! Это я, Дедушка Мороз. ` +
+         `Я знаю, что в этом году ты ${f ? esc(f) : '<span class="ph">…</span>'}!`;
+}
+
+async function api(method, path, body) {
+  if (DEMO) return demoApi(method, path, body);
+  let r;
+  try {
+    r = await fetch(API + path, {
+      method, body: body ? JSON.stringify(body) : undefined,
+      headers: body ? { 'Content-Type': 'application/json', 'X-Init-Data': tg ? tg.initData : '' } : { 'X-Init-Data': tg ? tg.initData : '' },
+    });
+  } catch (_) { throw Object.assign(new Error('net'), { code: 'net' }); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'http'), { code: j.error || 'net', status: r.status });
+  return j;
+}
+const errText = (e) => ERR[e.code] || ERR.net;
+
+/* демо без сети: ?demo, экран сразу — ?demo&s=form|pay|done|check|orders */
+const DEMO_DB = {
+  n: 0,
+  orders: [
+    { id: 'd2', name: 'Машенька', gender: 'g', fact: 'научилась кататься на коньках', status: 'rendering', created_at: new Date(Date.now() - 6e5).toISOString() },
+    { id: 'd1', name: 'Тимоша', gender: 'b', fact: 'научился читать', status: 'done', created_at: new Date(Date.now() - 864e5).toISOString() },
+  ],
+};
+function demoApi(method, path, body) {
+  return new Promise((res) => setTimeout(() => {
+    if (path === '/queue') return res({ queue: 2, minutes: 9, stars: 250, rub: 399, card: true });
+    if (path === '/orders') return res({ orders: DEMO_DB.orders });
+    if (path === '/order') return res({ id: 'demo-' + (++DEMO_DB.n), invoice_link: 'demo', tribute_url: 'demo' });
+    if (path.endsWith('/card')) return res({ id: path.split('/')[2], status: 'check' });
+    res({});
+  }, 450));
+}
+
+/* ---------- экраны ---------- */
+const CTA = {
+  hero: () => ({ html: `Заказать поздравление<small>${PRICE.card ? `${PRICE.rub} ₽ или ` : ''}${PRICE.stars} ⭐</small>`, go: () => go('form') }),
+  form: () => ({ html: 'Дальше: оплата', go: submitForm }),
+};
+function go(screen, push = true) {
+  if (push && S.screen !== screen) S.trail.push(S.screen);
+  S.screen = screen;
+  document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('on', el.id === 's-' + screen));
+  const c = CTA[screen];
+  $('dock').hidden = !c;
+  if (c) $('cta').innerHTML = c().html;
+  if (can('6.1')) S.trail.length && screen !== 'done' ? tg.BackButton.show() : tg.BackButton.hide();
+  const v = $('sample');
+  if (screen === 'hero') v.play().catch(() => {}); else v.pause();
+  if (screen === 'form') renderForm();
+  if (screen === 'pay') renderPay();
+  if (screen === 'orders') loadOrders();
+  scrollTo(0, 0);
+}
+function back() {
+  haptic('impact');
+  if (S.screen === 'done') { S.trail = []; return go('hero', false); }
+  go(S.trail.pop() || 'hero', false);
+}
+$('cta').addEventListener('click', () => { haptic('impact', 'medium'); CTA[S.screen]().go(); });
+document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { haptic('impact'); go(b.dataset.go); }));
+document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', back));
+
+/* герой: звук образца и имена по кругу */
+$('sound').addEventListener('click', () => {
+  const v = $('sample'), on = v.muted;
+  haptic('impact');
+  v.muted = !on;
+  if (on) { v.currentTime = 0; v.play().catch(() => {}); }
+  $('sound').textContent = on ? '🔊 Звук включён' : '🔇 Включить звук';
+  $('sound').setAttribute('aria-pressed', String(on));
+});
+const NAMES = ['Сонечка', 'Мишенька', 'Алиса', 'Тёмочка', 'Ева', 'Матвей', 'Варенька', 'Ярослав', 'Машенька'];
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let i = 0;
+  setInterval(() => {
+    if (S.screen !== 'hero' || document.hidden) return;
+    const el = $('greetName');
+    el.classList.add('out');
+    setTimeout(() => { el.textContent = NAMES[i = (i + 1) % NAMES.length]; el.classList.remove('out'); }, 350);
+  }, 2600);
+}
+
+/* анкета */
+function renderForm() {
+  $('preview').innerHTML = phrase();
+  document.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === S.gender)));
+  const chips = $('chips');
+  if (!S.gender) {
+    chips.innerHTML = '<p class="hint" style="margin:0">Сначала выберите, девочка или мальчик, и здесь появятся варианты.</p>';
+  } else {
+    chips.innerHTML = PRESETS[S.gender].map((f, i) => `<button data-f="${i}" aria-pressed="${S.pick === i}">${f}</button>`).join('') +
+      `<button data-f="own" aria-pressed="${S.pick === 'own'}">✍️ Свой вариант</button>`;
+  }
+  $('ownBox').hidden = S.pick !== 'own';
+  const words = squash(S.own) ? squash(S.own).split(' ').length : 0;
+  $('ownCount').textContent = S.pick === 'own' ? `${words} из 9 слов` : '';
+  $('ownCount').style.color = words > 9 ? '#FF9AA2' : '';
+}
+$('name').addEventListener('input', (e) => {
+  S.name = e.target.value;
+  e.target.classList.remove('bad');
+  $('nameHint').classList.remove('bad');
+  $('nameHint').textContent = 'Так, как зовут дома. Только русские буквы.';
+  $('preview').innerHTML = phrase();
+});
+document.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => {
+  haptic('select');
+  S.gender = b.dataset.g;
+  $('gHint').classList.remove('bad');
+  $('gHint').textContent = 'Чтобы Дедушка Мороз сказал «научилась» или «научился».';
+  renderForm();
+}));
+$('chips').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-f]');
+  if (!b) return;
+  haptic('select');
+  S.pick = b.dataset.f === 'own' ? 'own' : Number(b.dataset.f);
+  renderForm();
+  if (S.pick === 'own') $('own').focus();
+});
+$('own').addEventListener('input', (e) => { S.own = e.target.value; e.target.classList.remove('bad'); renderForm(); });
+['name', 'own'].forEach((id) => {
+  const el = $(id);
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.blur(); });
+  el.addEventListener('focus', () => document.body.classList.add('typing'));
+  el.addEventListener('blur', () => document.body.classList.remove('typing'));
+});
+
+function submitForm() {
+  const n = nameNow(), f = factNow();
+  let bad = null;
+  if (!nameOk(n)) {
+    $('name').classList.add('bad');
+    $('nameHint').classList.add('bad');
+    $('nameHint').textContent = n ? ERR.name : 'Напишите имя ребёнка.';
+    bad = bad || $('name');
+  }
+  if (!S.gender) { $('gHint').classList.add('bad'); $('gHint').textContent = 'Выберите, девочка это или мальчик.'; bad = bad || $('gHint'); }
+  else if (S.pick === null) { toast('Выберите, за что похвалить, или напишите свой вариант.'); bad = bad || $('chips'); }
+  else if (!factOk(f)) {
+    $('own').classList.add('bad');
+    $('ownHint').textContent = f ? ERR.fact : 'Напишите, за что похвалить.';
+    bad = bad || $('own');
+  }
+  if (bad) { haptic('notify', 'error'); return bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  go('pay');
+}
+
+/* оплата */
+function renderPay() {
+  $('payPreview').innerHTML = phrase();
+  $('cardNext').hidden = !S.cardOpened;
+  $('payCard').disabled = !PRICE.card;
+  $('payCard').querySelector('small').textContent = PRICE.card ? `${PRICE.rub} ₽, банковские карты РФ` : 'скоро появится, пока можно звёздами';
+  api('GET', '/queue').then((q) => { $('payEta').textContent = eta(q.minutes); }).catch(() => {});
+}
+async function order(pay) {  // один заказ на одну анкету и способ оплаты: повторное нажатие не плодит заказы
+  const key = [nameNow(), S.gender, factNow(), pay].join('|');
+  if (S.order && S.order.key === key) return S.order;
+  const src = qs.get('src') || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
+  const o = await api('POST', '/order', { name: nameNow(), gender: S.gender, fact: factNow(), pay, src });
+  return (S.order = { ...o, key, name: nameNow() });
+}
+$('payStars').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  haptic('impact', 'medium');
+  busy(btn, true);
+  try {
+    const o = await order('stars');
+    const done = (status) => {
+      busy(btn, false);
+      if (status === 'paid') { haptic('notify', 'success'); S.order = null; showDone('paid'); }
+      else if (status === 'pending') showDone('pending');
+      else if (status === 'failed') { haptic('notify', 'error'); toast('Оплата не прошла. Попробуйте ещё раз.'); }
+      else toast('Оплата отменена. Можно вернуться к ней в любой момент.');
+    };
+    if (DEMO || !can('6.1')) return setTimeout(() => done('paid'), 600);
+    tg.openInvoice(o.invoice_link, done);
+    setTimeout(() => busy(btn, false), 1500);  // если клиент не вернёт статус, кнопка не зависает
+  } catch (err) { busy(btn, false); haptic('notify', 'error'); toast(errText(err)); }
+});
+$('payCard').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  haptic('impact', 'medium');
+  busy(btn, true);
+  try {
+    const o = await order('card');
+    busy(btn, false);
+    if (!o.tribute_url) return toast('Оплата картой скоро появится. Пока можно оплатить звёздами.');
+    S.cardOpened = true;
+    localStorage.setItem('dm_card', JSON.stringify({ id: o.id, name: o.name, t: Date.now() }));
+    $('cardNext').hidden = false;
+    if (DEMO) toast('Демо: здесь откроется оплата картой в Tribute.');
+    else if (/^https:\/\/t\.me\//.test(o.tribute_url) && can('6.1')) tg.openTelegramLink(o.tribute_url);
+    else if (inTg) tg.openLink(o.tribute_url);
+    else window.open(o.tribute_url, '_blank');
+  } catch (err) { busy(btn, false); haptic('notify', 'error'); toast(errText(err)); }
+});
+async function cardPaid(btn, id) {
+  haptic('impact', 'medium');
+  busy(btn, true);
+  try {
+    const r = await api('POST', `/order/${id}/card`, {});
+    localStorage.removeItem('dm_card');
+    S.order = null;
+    S.cardOpened = false;
+    haptic('notify', 'success');
+    showDone(r.status === 'check' ? 'check' : 'paid');
+  } catch (err) {
+    haptic('notify', 'error');
+    if (err.code === 'not_found') localStorage.removeItem('dm_card');
+    toast(errText(err));
+  } finally { busy(btn, false); }
+}
+$('cardPaid').addEventListener('click', (e) => S.order && cardPaid(e.currentTarget, S.order.id));
+$('resumeBtn').addEventListener('click', (e) => {
+  const c = JSON.parse(localStorage.getItem('dm_card') || 'null');
+  if (c) cardPaid(e.currentTarget, c.id).then(() => { $('resume').hidden = true; });
+});
+
+/* после оплаты */
+async function showDone(kind) {
+  const check = kind === 'check';
+  $('doneTitle').textContent = check ? 'Проверяем оплату' : 'Дедушка Мороз уже записывает';
+  $('doneBadge').lastChild.textContent = check ? 'Проверка' : 'Запись';
+  $('doneText').textContent = check ? 'Обычно это занимает до 15 минут.' : kind === 'pending' ? 'Оплата обрабатывается.' : 'Ролик будет готов через 10–30 минут.';
+  $('doneNote').textContent = check ? 'Как только оплата подтвердится, Дедушка Мороз начнёт запись, а бот пришлёт ролик в чат.'
+    : 'Когда ролик будет готов, бот пришлёт его в чат. Это окно можно закрыть.';
+  go('done');
+  if (!check) api('GET', '/queue').then((q) => { $('doneText').textContent = `Ролик будет готов ${eta(q.minutes)}.`; }).catch(() => {});
+}
+$('toChat').addEventListener('click', () => { haptic('impact'); inTg ? tg.close() : go('hero', false); });
+$('again').addEventListener('click', () => {
+  haptic('impact');
+  Object.assign(S, { name: '', gender: '', pick: null, own: '', order: null, cardOpened: false, trail: ['hero'] });
+  $('name').value = '';
+  $('own').value = '';
+  go('form', false);
+});
+
+/* мои поздравления */
+async function loadOrders() {
+  const list = $('list');
+  list.innerHTML = '<li class="muted">Загружаю…</li>';
+  $('empty').hidden = true;
+  try {
+    const { orders } = await api('GET', '/orders');
+    list.innerHTML = orders.map((o) => {
+      const [label, cls] = STATUS[o.status] || [o.status, 'off'];
+      const when = new Date(o.created_at).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+      return `<li><div class="row"><span class="who">${esc(o.name || 'Без имени')}</span><span class="when">${when}</span></div>` +
+        (o.fact ? `<p class="what">${o.gender === 'b' ? 'Он' : 'Она'} ${esc(o.fact)}</p>` : '') +
+        `<span class="st ${cls}">${label}</span></li>`;
+    }).join('');
+    $('emptyText').textContent = 'Здесь появятся ваши поздравления. Первое можно заказать за пару минут.';
+    $('empty').hidden = orders.length > 0;
+  } catch (err) {
+    list.innerHTML = '';
+    $('emptyText').textContent = errText(err);
+    $('empty').hidden = false;
+  }
+}
+
+/* ---------- снег: один canvas, лёгкие точки, пауза в фоне ---------- */
+(function snow() {
+  const c = $('snow'), x = c.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let w = 0, h = 0, flakes = [], raf = 0;
+  const mk = (anywhere) => ({ x: Math.random() * w, y: anywhere ? Math.random() * h : -6, r: 0.7 + Math.random() * Math.random() * 2.6,
+    s: 0.3 + Math.random() * 0.55, a: Math.random() * 6.28, o: 0.35 + Math.random() * 0.55 });
+  function size() {
+    w = innerWidth; h = innerHeight;
+    c.width = w * dpr; c.height = h * dpr;
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    flakes = Array.from({ length: Math.min(110, Math.round((w * h) / 8000)) }, () => mk(true));
+    if (still) draw();
+  }
+  function draw() {
+    x.clearRect(0, 0, w, h);
+    x.fillStyle = '#fff';
+    for (const f of flakes) {
+      if (!still) {
+        f.y += f.s * (0.6 + f.r * 0.45);
+        f.a += 0.012;
+        f.x += Math.sin(f.a) * 0.35;
+        if (f.y > h + 6) Object.assign(f, mk(false));
+      }
+      x.globalAlpha = f.o;
+      x.beginPath();
+      x.arc(f.x, f.y, f.r, 0, 6.283);
+      x.fill();
+    }
+  }
+  const loop = () => { draw(); raf = requestAnimationFrame(loop); };
+  addEventListener('resize', size);
+  document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden && !still) loop(); });
+  size();
+  if (!still) loop();
+})();
+
+/* ---------- старт ---------- */
+api('GET', '/queue').then((q) => {
+  PRICE = { stars: q.stars || PRICE.stars, rub: q.rub || PRICE.rub, card: q.card !== false };
+  document.querySelectorAll('.stars').forEach((el) => { el.textContent = PRICE.stars; });
+  document.querySelectorAll('.rub').forEach((el) => { el.textContent = PRICE.rub; });
+  if (!PRICE.card) document.querySelector('.price').innerHTML = `<strong>${PRICE.stars} ⭐</strong><span>звёздами Telegram, картой скоро</span>`;
+  if (CTA[S.screen]) $('cta').innerHTML = CTA[S.screen]().html;
+  if (S.screen === 'pay') renderPay();
+}).catch(() => {});
+const pending = JSON.parse(localStorage.getItem('dm_card') || 'null');
+if (pending && Date.now() - pending.t < 3 * 3600e3) { $('resumeName').textContent = pending.name; $('resume').hidden = false; }
+
+const start = DEMO && qs.get('s');
+if (start && start !== 'hero') {
+  Object.assign(S, { name: 'Машенька', gender: 'g', pick: 1, trail: ['hero'] });
+  $('name').value = S.name;
+  if (start === 'form') go('form', false);
+  else if (start === 'pay') { S.trail.push('form'); go('pay', false); }
+  else if (start === 'orders') go('orders', false);
+  else showDone(start === 'check' ? 'check' : 'paid');
+} else go('hero', false);
+</script>
+</body>
+</html>
