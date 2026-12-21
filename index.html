@@ -16,6 +16,7 @@
   --paper: #FFF6E0; --ink: #8F1726;
   --script: 'Marck Script', cursive;
   --safe-b: var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-t: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));  /* во весь экран: под часами и кнопками Telegram */
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; min-height: 100%; }
@@ -39,6 +40,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 [hidden], .typing .dock { display: none !important; }
 .input { scroll-margin: 120px 0 160px; }
 .screen { display: none; }
+.screen:not(#s-hero) { padding-top: var(--safe-t); }
 .screen.on { display: block; animation: enter .28s ease-out; }
 @keyframes enter { from { transform: translateY(8px); } }
 .pad { padding: 0 20px; }
@@ -47,7 +49,7 @@ h1 { font-size: 31px; line-height: 1.08; }
 h2 { font-size: 26px; line-height: 1.12; }
 p { margin: 0; }
 .muted { color: var(--ice); }
-.topbar { position: absolute; z-index: 2; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; gap: 8px; }
+.topbar { position: absolute; z-index: 2; top: calc(12px + var(--safe-t)); left: 12px; right: 12px; display: flex; justify-content: space-between; gap: 8px; }
 .chip-dark { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
   background: rgba(11, 22, 56, 0.72); color: var(--frost); }
 .back { display: none; margin: 14px 0 0 12px; }
@@ -307,6 +309,7 @@ const tg = window.Telegram && window.Telegram.WebApp;
 const inTg = !!(tg && tg.initData);
 const can = (v) => inTg && tg.isVersionAtLeast && tg.isVersionAtLeast(v);
 const $ = (id) => document.getElementById(id);
+let wind = 0;  // наклон телефона
 const S = { screen: 'hero', trail: [], tariff: 'letter', name: '', gender: '', pick: null, own: '', chat: true };
 
 if (!inTg) document.body.classList.add('no-tg');
@@ -316,6 +319,14 @@ if (inTg) {
   try { tg.setHeaderColor('#0B1638'); tg.setBackgroundColor('#0B1638'); } catch (_) {}
   try { if (can('7.10')) tg.setBottomBarColor('#13245A'); } catch (_) {}
   if (can('7.7')) tg.disableVerticalSwipes();
+  // телефон: во весь экран, и снег летит туда, куда наклонён телефон (Bot API 8.0)
+  if (can('8.0') && /^(ios|android)/.test(tg.platform)) {
+    try { tg.requestFullscreen(); } catch (_) {}
+    try {
+      tg.onEvent('deviceOrientationChanged', () => { wind = Math.max(-1.6, Math.min(1.6, (tg.DeviceOrientation.gamma || 0) * 2)); });
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) tg.DeviceOrientation.start({ refresh_rate: 60 });
+    } catch (_) {}
+  }
   if (can('6.1')) tg.BackButton.onClick(back);
 }
 
@@ -566,7 +577,8 @@ async function loadOrders() {
       if (!still) {
         f.y += f.s * (0.6 + f.r * 0.45);
         f.a += 0.012;
-        f.x += Math.sin(f.a) * 0.35;
+        f.x += Math.sin(f.a) * 0.35 + wind * (0.5 + f.r * 0.6);
+        if (f.x < -6) f.x = w + 6; else if (f.x > w + 6) f.x = -6;
         if (f.y > h + 6) Object.assign(f, mk(false));
       }
       x.globalAlpha = f.o;
