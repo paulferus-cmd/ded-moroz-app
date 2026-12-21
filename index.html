@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0B1638" />
-<title>Видеопоздравление от Деда Мороза</title>
+<title>Дедушка Мороз ответит</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=Marck+Script&display=swap" rel="stylesheet" />
@@ -40,7 +40,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .input { scroll-margin: 120px 0 160px; }
 .screen { display: none; }
 .screen.on { display: block; animation: enter .28s ease-out; }
-@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+@keyframes enter { from { transform: translateY(8px); } }
 .pad { padding: 0 20px; }
 h1, h2 { margin: 0; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
 h1 { font-size: 31px; line-height: 1.08; }
@@ -55,7 +55,7 @@ p { margin: 0; }
 
 /* ---------- герой: сам Дед Мороз ---------- */
 .hero { position: relative; height: min(66vh, 600px); min-height: 420px; overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent); mask-image: linear-gradient(180deg, #000 62%, transparent); }
+  -webkit-mask-image: linear-gradient(180deg, #000 48%, transparent 80%); mask-image: linear-gradient(180deg, #000 48%, transparent 80%); }
 .hero video { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
 .hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 46%; pointer-events: none;
   background: linear-gradient(180deg, transparent, rgba(11, 22, 56, 0.7)); }
@@ -69,14 +69,16 @@ p { margin: 0; }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 44px 1fr; gap: 0 14px; padding: 14px 0; border-top: 1px solid rgba(157, 176, 221, 0.18); }
 .steps li::before { content: counter(s); grid-row: span 2; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
   font: 800 19px/1 'Golos Text', sans-serif; color: var(--night); background: var(--gold); }
+.price.second { margin-top: 6px; }
+.price.second strong { font-size: 28px; }
+.steps i { font-style: normal; }
+.seg small { display: block; font-size: 14px; font-weight: 500; opacity: 0.85; }
+.seg [data-t] { font-size: 16px; padding: 8px 6px; }
 .steps b { font-size: 17px; font-weight: 700; }
 .steps span { color: var(--ice); font-size: 15px; }
 .price { margin-top: 26px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .price strong { font-size: 44px; font-weight: 800; letter-spacing: -0.03em; }
 .price > span { color: var(--ice); }
-.resume { margin: 22px 20px 0; padding: 14px 16px; border-radius: 18px; background: rgba(246, 196, 83, 0.12); border: 1px solid rgba(246, 196, 83, 0.4); }
-.resume p { font-size: 15px; }
-.resume .btn { margin-top: 12px; }
 
 /* ---------- кнопки ---------- */
 .dock { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; padding: 18px 16px calc(var(--safe-b) + 14px);
@@ -127,22 +129,12 @@ p { margin: 0; }
   background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(157, 176, 221, 0.3); }
 .chips button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #3A2205; }
 .own { margin-top: 12px; }
-.count { float: right; font-variant-numeric: tabular-nums; }
 
-/* ---------- оплата ---------- */
-.paynote { margin-top: 26px; font-size: 15px; color: var(--ice); }
-.paynote b { color: var(--frost); }
-.pays { margin-top: 18px; }
-.cardnext { margin-top: 18px; padding: 16px; border-radius: 18px; border: 1px dashed rgba(246, 196, 83, 0.55); }
-.cardnext p { font-size: 15px; margin-bottom: 12px; }
 
-/* ---------- запись идёт ---------- */
+/* ---------- анкета принята ---------- */
 .done { text-align: center; padding-top: 42px; }
-.portrait { position: relative; width: 156px; height: 156px; margin: 0 auto; border-radius: 50%; background: url(assets/poster.jpg) center 18% / cover;
+.portrait { position: relative; width: 156px; height: 156px; margin: 0 auto; border-radius: 50%; background: url(assets/poster.jpg?v=5) center 18% / cover;
   box-shadow: 0 0 0 4px var(--night), 0 0 0 6px var(--gold), 0 20px 40px rgba(0, 0, 0, 0.4); }
-.rec { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
-  border-radius: 999px; background: var(--kaftan); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; }
-.rec i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: blink 1.2s ease-in-out infinite; }
 @keyframes blink { 50% { opacity: 0.25; } }
 .done h2 { margin-top: 34px; font: 42px/1.05 var(--script); color: var(--gold); letter-spacing: 0; }
 .done .big { margin-top: 14px; font-size: 18px; }
@@ -184,7 +176,7 @@ p { margin: 0; }
   <!-- 1. Герой -->
   <section class="screen" id="s-hero">
     <div class="hero">
-      <video id="sample" src="assets/sample.mp4" poster="assets/poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
+      <video id="sample" src="assets/sample.mp4?v=5" poster="assets/poster.jpg?v=5" autoplay muted loop playsinline preload="metadata"></video>
       <div class="topbar">
         <span class="chip-dark">Пример для Машеньки</span>
         <button class="chip-dark" data-go="orders">Мои поздравления</button>
@@ -194,19 +186,17 @@ p { margin: 0; }
     <div class="pad">
       <p class="greet" aria-hidden="true">Здравствуй,<br><span class="nm" id="greetName">Сонечка</span>!</p>
       <div class="hero-copy">
-        <h1>Дедушка Мороз назовёт вашего ребёнка по имени и похвалит за этот год</h1>
-        <p class="lead">Ролик около 15 секунд придёт в чат с ботом. Покажите его ребёнку или перешлите бабушке.</p>
+        <h1>Дедушка Мороз ответит на письмо вашего ребёнка</h1>
+        <p class="lead">В видео он возьмёт в руки именно это письмо, прочитает строчку и назовёт ребёнка по имени.</p>
       </div>
       <ol class="steps">
-        <li><b>Напишите имя</b><span>Как зовут дома: Машенька, Тимоша, Ярослав</span></li>
-        <li><b>Выберите, за что похвалить</b><span>«Научилась читать», «пошёл в садик» или свой вариант</span></li>
-        <li><b>Получите ролик через 10–30 минут</b><span>Дедушка Мороз запишет его сразу после оплаты</span></li>
+        <li><b>Заполните анкету</b><span>Имя и за что похвалить: кружок, коньки, кот Барсик</span></li>
+        <li><b>Пришлите фото письма или рисунка</b><span>В чат с ботом. Чуть криво или темно — не страшно</span></li>
+        <li><b>Прочитайте ответ до оплаты</b><span>Слова можно поменять. Видео придёт <i id="heroEta">примерно через 10 минут</i></span></li>
       </ol>
-      <div class="price"><strong><span class="rub">399</span> ₽</strong><span>картой или <span class="stars">250</span> ⭐ в Telegram</span></div>
-    </div>
-    <div class="resume" id="resume" hidden>
-      <p>Вы начали оплату картой для <b id="resumeName"></b>. Если уже оплатили, нажмите кнопку, и мы проверим.</p>
-      <button class="btn ghost" id="resumeBtn">Я оплатил картой</button>
+      <div class="price"><strong id="priceLetter"></strong><span>ответ на письмо</span></div>
+      <div class="price second"><strong id="priceName"></strong><span>привет по имени, без письма</span></div>
+      <p class="after">Видео создано с помощью нейросетей, для каждого ребёнка отдельно. Имя прозвучит не так — переделаем бесплатно.</p>
     </div>
   </section>
 
@@ -220,7 +210,15 @@ p { margin: 0; }
         <p id="preview"></p>
         <div class="sign">Дедушка Мороз</div>
       </div>
-      <p class="after">Дальше он поздравит с Новым годом.</p>
+      <p class="after">Полный текст ответа вы прочитаете в чате, до оплаты.</p>
+
+      <div class="field">
+        <span class="label" id="tLabel">Что заказываем</span>
+        <div class="seg" role="group" aria-labelledby="tLabel">
+          <button data-t="letter">✉️ Ответ на письмо<small></small></button>
+          <button data-t="name">🎄 Привет по имени<small></small></button>
+        </div>
+      </div>
 
       <div class="field">
         <label for="name">Имя ребёнка</label>
@@ -241,46 +239,27 @@ p { margin: 0; }
         <span class="label" id="fLabel">За что похвалить</span>
         <div class="chips" id="chips" role="group" aria-labelledby="fLabel"></div>
         <div class="own" id="ownBox" hidden>
-          <input class="input small" id="own" maxlength="70" autocomplete="off" enterkeyhint="done" placeholder="научился плавать и не боится воды" />
-          <p class="hint"><span id="ownHint">Продолжите фразу «Я знаю, что в этом году ты…»</span><span class="count" id="ownCount"></span></p>
+          <input class="input small" id="own" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="научился плавать, дома живёт кот Барсик" />
+          <p class="hint"><span id="ownHint">Дедушка Мороз сам красиво это скажет</span></p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 3. Оплата -->
-  <section class="screen" id="s-pay">
-    <button class="chip-dark back" data-back>‹ Назад</button>
-    <div class="pad" style="padding-top:22px">
-      <h2>Осталось оплатить</h2>
-      <div class="letter"><div class="seal" aria-hidden="true">🎅</div><p id="payPreview"></p><div class="sign">Дедушка Мороз</div></div>
-      <p class="paynote">Ролик около 15 секунд придёт в чат с ботом <b id="payEta">через 10–30 минут</b> после оплаты.</p>
-      <div class="pays stack">
-        <button class="btn gold" id="payStars">⭐ Оплатить звёздами<small><span class="stars">250</span> звёзд в Telegram</small></button>
-        <button class="btn red" id="payCard">💳 Оплатить картой<small><span class="rub">399</span> ₽, банковские карты РФ</small></button>
-      </div>
-      <div class="cardnext" id="cardNext" hidden>
-        <p>Оплатили картой? Вернитесь сюда и нажмите кнопку. Проверка обычно занимает до 15 минут.</p>
-        <button class="btn ghost" id="cardPaid">Я оплатил картой</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. Записываем / проверяем оплату -->
+  <!-- 3. Дальше — чат -->
   <section class="screen" id="s-done">
     <div class="pad done">
-      <div class="portrait"><span class="rec" id="doneBadge"><i></i>Запись</span></div>
-      <h2 id="doneTitle">Дедушка Мороз уже записывает</h2>
+      <div class="portrait"></div>
+      <h2>Анкета у Дедушки Мороза</h2>
       <p class="big" id="doneText"></p>
-      <p class="muted" id="doneNote">Когда ролик будет готов, бот пришлёт его в чат. Это окно можно закрыть.</p>
+      <p class="muted">Там же вы прочитаете весь ответ и решите, заказывать ли видео.</p>
       <div class="stack">
-        <button class="btn red" id="toChat">Вернуться в чат</button>
-        <button class="btn ghost" id="again">Ещё одно поздравление</button>
+        <button class="btn red" id="toChat">Перейти в чат</button>
       </div>
     </div>
   </section>
 
-  <!-- 5. Мои поздравления -->
+  <!-- 4. Мои поздравления -->
   <section class="screen" id="s-orders">
     <button class="chip-dark back" data-back>‹ Назад</button>
     <div class="pad" style="padding-top:22px">
@@ -299,17 +278,17 @@ p { margin: 0; }
 
 <script>
 const API = 'https://myrirzjbgyigcjllbwve.supabase.co/functions/v1/dm';
-let PRICE = { stars: 250, rub: 399, card: true };  // уточняется из /queue
-// Варианты и правила — как в bot.py (PRESETS, NAME_RE, FACT_RE, BAD); сервер проверяет то же самое
+let PRICE = { letter: { rub: 499, stars: 350 }, name: { rub: 299, stars: 200 } }, CARD = false;  // уточняется из /queue
+// Варианты и правила — как в bot.py (PRESETS, NAME_RE, BAD); сервер проверяет то же самое
+const BOT = 'https://t.me/ded_moroz2027_app';
 const PRESETS = {
-  g: ['научилась читать', 'научилась кататься на велосипеде', 'хорошо себя вела и слушалась маму и папу',
-      'помогала маме по дому', 'пошла в садик и нашла новых друзей', 'стала настоящей помощницей'],
-  b: ['научился читать', 'научился кататься на велосипеде', 'хорошо себя вёл и слушался маму и папу',
-      'помогал маме по дому', 'пошёл в садик и нашёл новых друзей', 'стал настоящим помощником'],
+  g: ['научилась читать', 'научилась кататься на велосипеде', 'слушалась маму и папу',
+      'помогала маме по дому', 'нашла новых друзей в садике', 'заботилась о младших'],
+  b: ['научился читать', 'научился кататься на велосипеде', 'слушался маму и папу',
+      'помогал маме по дому', 'нашёл новых друзей в садике', 'заботился о младших'],
 };
-const BAD = /х[уy]й|пизд|(?<![а-яё])(?:[её]б[аеиуы]|бля|сук[аи]|муд[аи]|жоп|гандон|залуп|шлюх|пид[оа]р)|дерьм|говн|сдох|убь|войн|путин|зеленск/i;
+const BAD = /х[уy]й|пизд|(?<![а-яё])(?:[её]б[аеиуы]|бля|сук[аи]|муд[аи]|жоп|гандон|залуп|шлюх|пид[оа]р)|дерьм|говн/i;
 const NAME_RE = /^[А-ЯЁа-яё]+(?:[- ][А-ЯЁа-яё]+)?$/;
-const FACT_RE = /^[А-ЯЁа-яё ,\-]+$/;
 const STATUS = {
   draft: ['Не оплачено', 'off'], check: ['Проверяем оплату', 'wait'], paid: ['В очереди на запись', 'wait'],
   rendering: ['Дедушка Мороз записывает', 'work'], done: ['Готово, ролик в чате', 'ok'],
@@ -318,9 +297,7 @@ const STATUS = {
 const ERR = {
   auth: 'Откройте поздравление из бота в Telegram, чтобы мы знали, куда прислать ролик.',
   name: 'Напишите только имя русскими буквами, например «Машенька» или «Тимоша».',
-  fact: 'Похвала: до 9 слов русскими буквами, без цифр и смайликов.',
-  invoice: 'Не получилось выставить счёт. Попробуйте ещё раз через минуту.',
-  not_found: 'Этот заказ уже не найти. Оформите поздравление заново.',
+  fact: 'Одна-две фразы, без ссылок.',
   net: 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.',
 };
 
@@ -330,7 +307,7 @@ const tg = window.Telegram && window.Telegram.WebApp;
 const inTg = !!(tg && tg.initData);
 const can = (v) => inTg && tg.isVersionAtLeast && tg.isVersionAtLeast(v);
 const $ = (id) => document.getElementById(id);
-const S = { screen: 'hero', trail: [], name: '', gender: '', pick: null, own: '', order: null, cardOpened: false };
+const S = { screen: 'hero', trail: [], tariff: 'letter', name: '', gender: '', pick: null, own: '', chat: true };
 
 if (!inTg) document.body.classList.add('no-tg');
 if (inTg) {
@@ -367,16 +344,16 @@ const factNow = () => {
   return S.gender && S.pick !== null ? PRESETS[S.gender][S.pick] : '';
 };
 const nameOk = (n) => NAME_RE.test(n) && n.length >= 2 && n.length <= 24 && !BAD.test(n);
-const factOk = (f) => FACT_RE.test(f) && f.split(' ').length <= 9 && f.length <= 70 && !BAD.test(f);
+const factOk = (f) => f.length >= 3 && f.length <= 300 && !/https?:/i.test(f) && !BAD.test(f);
+const price = (t) => CARD ? `${PRICE[t].rub} ₽` : `${PRICE[t].stars} ⭐`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const plural = (n, one, few, many) => n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many;
 const eta = (m) => m < 60 ? `примерно через ${m}\u00a0${plural(m, 'минуту', 'минуты', 'минут')}`
   : `примерно через ${Math.floor(m / 60)}\u00a0ч ${m % 60}\u00a0мин`;
 
-function phrase() {  // та же фраза, что gen.line в боте
+function phrase() {
   const n = nameNow(), f = factNow();
-  return `Здравствуй, ${n ? esc(n) : '<span class="ph">Машенька</span>'}! Это я, Дедушка Мороз. ` +
-         `Я знаю, что в этом году ты ${f ? esc(f) : '<span class="ph">…</span>'}!`;
+  return `${n ? esc(n) : '<span class="ph">Машенька</span>'}, я знаю, что в этом году ты ${!f ? '<span class="ph">…</span>' : S.pick === 'own' ? `<span class="ph">(скажет своими словами: ${esc(f)})</span>` : esc(f)}. Я тобой очень горжусь!`;
 }
 
 async function api(method, path, body) {
@@ -394,7 +371,7 @@ async function api(method, path, body) {
 }
 const errText = (e) => ERR[e.code] || ERR.net;
 
-/* демо без сети: ?demo, экран сразу — ?demo&s=form|pay|done|check|orders */
+/* демо без сети: ?demo, экран сразу — ?demo&s=form|done|orders */
 const DEMO_DB = {
   n: 0,
   orders: [
@@ -404,18 +381,17 @@ const DEMO_DB = {
 };
 function demoApi(method, path, body) {
   return new Promise((res) => setTimeout(() => {
-    if (path === '/queue') return res({ queue: 2, minutes: 9, stars: 250, rub: 399, card: true });
+    if (path === '/queue') return res({ queue: 2, minutes: 20, prices: PRICE, card: qs.has('card') });
     if (path === '/orders') return res({ orders: DEMO_DB.orders });
-    if (path === '/order') return res({ id: 'demo-' + (++DEMO_DB.n), invoice_link: 'demo', tribute_url: 'demo' });
-    if (path.endsWith('/card')) return res({ id: path.split('/')[2], status: 'check' });
+    if (path === '/order') return res({ id: 'demo-' + (++DEMO_DB.n), chat: true });
     res({});
   }, 450));
 }
 
 /* ---------- экраны ---------- */
 const CTA = {
-  hero: () => ({ html: `Заказать поздравление<small>${PRICE.card ? `${PRICE.rub} ₽ или ` : ''}${PRICE.stars} ⭐</small>`, go: () => go('form') }),
-  form: () => ({ html: 'Дальше: оплата', go: submitForm }),
+  hero: () => ({ html: `Написать Дедушке Морозу<small>${price('letter')} за ответ на письмо</small>`, go: () => go('form') }),
+  form: () => ({ html: `Дальше — в чат<small>${S.tariff === 'letter' ? 'там пришлёте фото письма' : 'там прочитаете ответ'}</small>`, go: submitForm }),
 };
 function go(screen, push = true) {
   if (push && S.screen !== screen) S.trail.push(S.screen);
@@ -428,7 +404,6 @@ function go(screen, push = true) {
   const v = $('sample');
   if (screen === 'hero') v.play().catch(() => {}); else v.pause();
   if (screen === 'form') renderForm();
-  if (screen === 'pay') renderPay();
   if (screen === 'orders') loadOrders();
   scrollTo(0, 0);
 }
@@ -465,6 +440,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 function renderForm() {
   $('preview').innerHTML = phrase();
   document.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === S.gender)));
+  document.querySelectorAll('[data-t]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.t === S.tariff)); b.lastElementChild.textContent = price(b.dataset.t); });
   const chips = $('chips');
   if (!S.gender) {
     chips.innerHTML = '<p class="hint" style="margin:0">Сначала выберите, девочка или мальчик, и здесь появятся варианты.</p>';
@@ -473,9 +449,6 @@ function renderForm() {
       `<button data-f="own" aria-pressed="${S.pick === 'own'}">✍️ Свой вариант</button>`;
   }
   $('ownBox').hidden = S.pick !== 'own';
-  const words = squash(S.own) ? squash(S.own).split(' ').length : 0;
-  $('ownCount').textContent = S.pick === 'own' ? `${words} из 9 слов` : '';
-  $('ownCount').style.color = words > 9 ? '#FF9AA2' : '';
 }
 $('name').addEventListener('input', (e) => {
   S.name = e.target.value;
@@ -484,6 +457,12 @@ $('name').addEventListener('input', (e) => {
   $('nameHint').textContent = 'Так, как зовут дома. Только русские буквы.';
   $('preview').innerHTML = phrase();
 });
+document.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => {
+  haptic('select');
+  S.tariff = b.dataset.t;
+  renderForm();
+  $('cta').innerHTML = CTA.form().html;
+}));
 document.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => {
   haptic('select');
   S.gender = b.dataset.g;
@@ -507,7 +486,7 @@ $('own').addEventListener('input', (e) => { S.own = e.target.value; e.target.cla
   el.addEventListener('blur', () => document.body.classList.remove('typing'));
 });
 
-function submitForm() {
+async function submitForm() {
   const n = nameNow(), f = factNow();
   let bad = null;
   if (!nameOk(n)) {
@@ -524,99 +503,22 @@ function submitForm() {
     bad = bad || $('own');
   }
   if (bad) { haptic('notify', 'error'); return bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-  go('pay');
-}
-
-/* оплата */
-function renderPay() {
-  $('payPreview').innerHTML = phrase();
-  $('cardNext').hidden = !S.cardOpened;
-  $('payCard').disabled = !PRICE.card;
-  $('payCard').querySelector('small').textContent = PRICE.card ? `${PRICE.rub} ₽, банковские карты РФ` : 'скоро появится, пока можно звёздами';
-  api('GET', '/queue').then((q) => { $('payEta').textContent = eta(q.minutes); }).catch(() => {});
-}
-async function order(pay) {  // один заказ на одну анкету и способ оплаты: повторное нажатие не плодит заказы
-  const key = [nameNow(), S.gender, factNow(), pay].join('|');
-  if (S.order && S.order.key === key) return S.order;
-  const src = qs.get('src') || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
-  const o = await api('POST', '/order', { name: nameNow(), gender: S.gender, fact: factNow(), pay, src });
-  return (S.order = { ...o, key, name: nameNow() });
-}
-$('payStars').addEventListener('click', async (e) => {
-  const btn = e.currentTarget;
-  haptic('impact', 'medium');
-  busy(btn, true);
+  const cta = $('cta');
+  if (!inTg && !DEMO) return location.assign(`${BOT}?start=${S.tariff}`);  // открыли в браузере: анкету заполнят в боте
+  busy(cta, true);
   try {
-    const o = await order('stars');
-    const done = (status) => {
-      busy(btn, false);
-      if (status === 'paid') { haptic('notify', 'success'); S.order = null; showDone('paid'); }
-      else if (status === 'pending') showDone('pending');
-      else if (status === 'failed') { haptic('notify', 'error'); toast('Оплата не прошла. Попробуйте ещё раз.'); }
-      else toast('Оплата отменена. Можно вернуться к ней в любой момент.');
-    };
-    if (DEMO || !can('6.1')) return setTimeout(() => done('paid'), 600);
-    tg.openInvoice(o.invoice_link, done);
-    setTimeout(() => busy(btn, false), 1500);  // если клиент не вернёт статус, кнопка не зависает
-  } catch (err) { busy(btn, false); haptic('notify', 'error'); toast(errText(err)); }
-});
-$('payCard').addEventListener('click', async (e) => {
-  const btn = e.currentTarget;
-  haptic('impact', 'medium');
-  busy(btn, true);
-  try {
-    const o = await order('card');
-    busy(btn, false);
-    if (!o.tribute_url) return toast('Оплата картой скоро появится. Пока можно оплатить звёздами.');
-    S.cardOpened = true;
-    localStorage.setItem('dm_card', JSON.stringify({ id: o.id, name: o.name, t: Date.now() }));
-    $('cardNext').hidden = false;
-    if (DEMO) toast('Демо: здесь откроется оплата картой в Tribute.');
-    else if (/^https:\/\/t\.me\//.test(o.tribute_url) && can('6.1')) tg.openTelegramLink(o.tribute_url);
-    else if (inTg) tg.openLink(o.tribute_url);
-    else window.open(o.tribute_url, '_blank');
-  } catch (err) { busy(btn, false); haptic('notify', 'error'); toast(errText(err)); }
-});
-async function cardPaid(btn, id) {
-  haptic('impact', 'medium');
-  busy(btn, true);
-  try {
-    const r = await api('POST', `/order/${id}/card`, {});
-    localStorage.removeItem('dm_card');
-    S.order = null;
-    S.cardOpened = false;
+    const src = qs.get('src') || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
+    const r = await api('POST', '/order', { tariff: S.tariff, name: n, gender: S.gender, fact: f, src });
+    S.chat = r.chat;
     haptic('notify', 'success');
-    showDone(r.status === 'check' ? 'check' : 'paid');
-  } catch (err) {
-    haptic('notify', 'error');
-    if (err.code === 'not_found') localStorage.removeItem('dm_card');
-    toast(errText(err));
-  } finally { busy(btn, false); }
+    $('doneText').textContent = S.tariff === 'letter' ? 'Осталось прислать фото письма или рисунка в чат с ботом.' : 'Ответ уже ждёт вас в чате с ботом.';
+    go('done');
+  } catch (err) { haptic('notify', 'error'); toast(errText(err)); } finally { busy(cta, false); }
 }
-$('cardPaid').addEventListener('click', (e) => S.order && cardPaid(e.currentTarget, S.order.id));
-$('resumeBtn').addEventListener('click', (e) => {
-  const c = JSON.parse(localStorage.getItem('dm_card') || 'null');
-  if (c) cardPaid(e.currentTarget, c.id).then(() => { $('resume').hidden = true; });
-});
-
-/* после оплаты */
-async function showDone(kind) {
-  const check = kind === 'check';
-  $('doneTitle').textContent = check ? 'Проверяем оплату' : 'Дедушка Мороз уже записывает';
-  $('doneBadge').lastChild.textContent = check ? 'Проверка' : 'Запись';
-  $('doneText').textContent = check ? 'Обычно это занимает до 15 минут.' : kind === 'pending' ? 'Оплата обрабатывается.' : 'Ролик будет готов через 10–30 минут.';
-  $('doneNote').textContent = check ? 'Как только оплата подтвердится, Дедушка Мороз начнёт запись, а бот пришлёт ролик в чат.'
-    : 'Когда ролик будет готов, бот пришлёт его в чат. Это окно можно закрыть.';
-  go('done');
-  if (!check) api('GET', '/queue').then((q) => { $('doneText').textContent = `Ролик будет готов ${eta(q.minutes)}.`; }).catch(() => {});
-}
-$('toChat').addEventListener('click', () => { haptic('impact'); inTg ? tg.close() : go('hero', false); });
-$('again').addEventListener('click', () => {
+$('toChat').addEventListener('click', () => {
   haptic('impact');
-  Object.assign(S, { name: '', gender: '', pick: null, own: '', order: null, cardOpened: false, trail: ['hero'] });
-  $('name').value = '';
-  $('own').value = '';
-  go('form', false);
+  if (!inTg) return go('hero', false);
+  if (S.chat) tg.close(); else tg.openTelegramLink(BOT + '?start=app');
 });
 
 /* мои поздравления */
@@ -681,26 +583,24 @@ async function loadOrders() {
 })();
 
 /* ---------- старт ---------- */
-api('GET', '/queue').then((q) => {
-  PRICE = { stars: q.stars || PRICE.stars, rub: q.rub || PRICE.rub, card: q.card !== false };
-  document.querySelectorAll('.stars').forEach((el) => { el.textContent = PRICE.stars; });
-  document.querySelectorAll('.rub').forEach((el) => { el.textContent = PRICE.rub; });
-  if (!PRICE.card) document.querySelector('.price').innerHTML = `<strong>${PRICE.stars} ⭐</strong><span>звёздами Telegram, картой скоро</span>`;
+function prices() {
+  $('priceLetter').textContent = price('letter');
+  $('priceName').textContent = price('name');
   if (CTA[S.screen]) $('cta').innerHTML = CTA[S.screen]().html;
-  if (S.screen === 'pay') renderPay();
+  if (S.screen === 'form') renderForm();
+}
+api('GET', '/queue').then((q) => {
+  PRICE = q.prices || PRICE;
+  CARD = !!q.card;
+  $('heroEta').textContent = eta(q.minutes);
+  prices();
 }).catch(() => {});
-const pending = JSON.parse(localStorage.getItem('dm_card') || 'null');
-if (pending && Date.now() - pending.t < 3 * 3600e3) { $('resumeName').textContent = pending.name; $('resume').hidden = false; }
 
 const start = DEMO && qs.get('s');
-if (start && start !== 'hero') {
-  Object.assign(S, { name: 'Машенька', gender: 'g', pick: 1, trail: ['hero'] });
-  $('name').value = S.name;
-  if (start === 'form') go('form', false);
-  else if (start === 'pay') { S.trail.push('form'); go('pay', false); }
-  else if (start === 'orders') go('orders', false);
-  else showDone(start === 'check' ? 'check' : 'paid');
-} else go('hero', false);
+if (start && start !== 'hero') Object.assign(S, { name: 'Машенька', gender: 'g', pick: 1, trail: ['hero'] });
+$('name').value = S.name;
+go(start || 'hero', false);
+prices();
 </script>
 </body>
 </html>
